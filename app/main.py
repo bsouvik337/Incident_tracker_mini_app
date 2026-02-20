@@ -12,15 +12,16 @@ from .schemas import IncidentCreate, IncidentResponse
 app = FastAPI()
 
 # CORS (Allow React frontend)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Later we restrict in production
+    allow_origins=[
+        "https://incident-tracker-frontend.vercel.app"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
 # CREATE Incident
 @app.post("/incidents", response_model=IncidentResponse)
 def create_incident(incident: IncidentCreate, db: Session = Depends(get_db)):
