@@ -100,3 +100,17 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     access_token = create_access_token(data={"sub": user.id})
 
     return {"access_token": access_token, "token_type": "bearer"}
+
+@app.post("/incidents/")
+def create_incident(incident: IncidentCreate, current_user=Depends(get_current_user), db: Session = Depends(get_db)):
+    models.Base.metadata.create_all(bind=engine)
+    new_incident = Incident(
+        title=incident.title,
+        description=incident.description,
+        severity=incident.severity,
+        user_id=current_user.id
+    )
+    db.add(new_incident)
+    db.commit()
+    db.refresh(new_incident)
+    return new_incident
